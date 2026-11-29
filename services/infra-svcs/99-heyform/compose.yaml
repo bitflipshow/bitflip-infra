@@ -1,0 +1,81 @@
+networks:
+  heyform-net:
+
+configs:
+  heyform-ts-serve:
+    content: |
+      {"TCP":{"443":{"HTTPS":true}},
+      "Web":{"$${TS_CERT_DOMAIN}:443":
+          {"Handlers":{"/":
+          {"Proxy":"http://127.0.0.1:9157"}}}},
+      "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
+
+services:
+  heyform-ts:
+    image: tailscale/tailscale:latest
+    container_name: heyform-ts
+    hostname: heyform
+    environment:
+      #- TS_AUTHKEY={{ vault_ts_oauth_client_secret | replace('$', '$$') }}
+      - TS_EXTRA_ARGS=--advertise-tags=tag:server
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_SERVE_CONFIG=/config/serve-config.json
+      - TS_USERSPACE=false
+    volumes:
+      - "{{ heyform_appdata_path }}/ts-state:/var/lib/tailscale"
+    configs:
+      - source: heyform-ts-serve
+        target: /config/serve-config.json
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun
+    restart: unless-stopped
+    networks:
+      - heyform-net
+
+  heyform:
+    image: heyform/community-edition:v3.0.8
+    container_name: heyform
+    network_mode: service:heyform-ts
+    restart: unless-stopped
+    depends_on:
+      - heyform-ts
+      - heyform-mongo
+      - heyform-redis
+    environment:
+      - APP_HOMEPAGE_URL=https://{{ heyform_domain }}
+      - TRUST_PROXY=true
+      - SESSION_KEY={{ vault_heyform_session_key | replace('$', '$$') }}
+      - FORM_ENCRYPTION_KEY={{ vault_heyform_form_key | replace('$', '$$') }}
+      - MONGO_URI=mongodb://heyform-mongo:27017/heyform
+      - REDIS_HOST=heyform-redis
+      - REDIS_PORT=6379
+      - VERIFY_USER_EMAIL=false
+    volumes:
+      - "{{ heyform_appdata_path }}/assets:/app/static/upload"
+    security_opt:
+      - no-new-privileges:true
+
+  heyform-mongo:
+    image: percona/percona-server-mongodb:7.0
+    container_name: heyform-mongo
+    restart: unless-stopped
+    volumes:
+      - "{{ heyform_appdata_path }}/mongo:/data/db"
+    networks:
+      - heyform-net
+    security_opt:
+      - no-new-privileges:true
+
+  heyform-redis:
+    image: redis:8.12.0
+    container_name: heyform-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - "{{ heyform_appdata_path }}/redis:/data"
+    networks:
+      - heyform-net
+    security_opt:
+      - no-new-privileges:true

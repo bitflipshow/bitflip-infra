@@ -34,8 +34,9 @@ filebrowser_data_path: /mnt/bitflip/data
 outline_domain: outline.komodo-gecko.ts.net
 outline_appdata_path: "{{ appdata_path }}/apps/outline"
 
-# showclock
-showclock_appdata_path: "{{ appdata_path }}/apps/showclock"
+# heyform
+heyform_domain: heyform.komodo-gecko.ts.net
+heyform_appdata_path: "{{ appdata_path }}/apps/heyform"
 
 # dashy
 dashy_appdata_path: "{{ appdata_path }}/apps/dashy"
@@ -43,9 +44,6 @@ dashy_appdata_path: "{{ appdata_path }}/apps/dashy"
 # vaultwarden
 vaultwarden_domain: vaultwarden.komodo-gecko.ts.net
 vaultwarden_appdata_path: "{{ appdata_path }}/apps/vaultwarden"
-
-# kasm
-kasm_appdata_path: "{{ appdata_path }}/apps/kasm"
 
 # podbooth/livekit
 podbooth_appdata_path: "{{ appdata_path }}/apps/podbooth"
