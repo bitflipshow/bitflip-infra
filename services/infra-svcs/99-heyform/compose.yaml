@@ -58,7 +58,7 @@ services:
       - no-new-privileges:true
 
   heyform-mongo:
-    image: percona/percona-server-mongodb:7.0
+    image: percona/percona-server-mongodb:8.3
     container_name: heyform-mongo
     restart: unless-stopped
     volumes:
