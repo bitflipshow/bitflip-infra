@@ -16,7 +16,7 @@ configs:
 
 services:
   podbooth:
-    image: ghcr.io/fuzzymistborn/podbooth:0.18.0
+    image: ghcr.io/fuzzymistborn/podbooth:0.19.1
     container_name: podbooth-app
     restart: unless-stopped
     network_mode: service:podbooth-ts
@@ -87,7 +87,7 @@ services:
     restart: unless-stopped
 
   livekit:
-    image: livekit/livekit-server:v1.13
+    image: livekit/livekit-server:v1.14
     container_name: livekit
     restart: unless-stopped
     network_mode: service:livekit-ts
